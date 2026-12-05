@@ -18,11 +18,11 @@ Ein fertiges Beispiel für eine WE6 liegt in [`examples/`](../examples/), auf De
   - Bezüge heute und gesamt
   - Diagramme „Heute“ (jeder Messwert) und „Letzte 7 Tage“ (ein Wert pro Tag)
 
-Das Dashboard braucht [apexcharts-card](https://github.com/RomRider/apexcharts-card).
+Das Dashboard braucht [Plotly Graph Card](https://github.com/dbuezas/lovelace-plotly-graph-card). Bis Dezember 2026 war es apexcharts-card; das Projekt ist archiviert.
 
 ## Einrichten
 
-1. apexcharts-card installieren (HACS).
+1. Plotly Graph Card installieren (HACS).
 2. In beiden Dateien `jura_we6_xxxxxxxxxxxx` durch das eigene Entitäts-Präfix ersetzen (*Einstellungen › Entitäten*, Suche „jura“).
 3. `package.yaml` nach `/config/packages/` legen. Packages müssen in der `configuration.yaml` eingeschaltet sein:
    ```yaml

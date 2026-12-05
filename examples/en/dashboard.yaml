@@ -4,7 +4,7 @@
 # Home Assistant language: English (product names must match the
 # integration's product list).
 #
-# 1. Install jura_ha and the card apexcharts-card (HACS or Marketplace).
+# 1. Install jura_ha and the card Plotly Graph Card (HACS or Marketplace).
 # 2. Roll out examples/en/package.yaml first (daily counters, brew script).
 # 3. Replace every "jura_we6_xxxxxxxxxxxx" with your entity prefix,
 #    e.g. jura_we6_d0123456789a (Settings → Entities, search "jura").
@@ -730,130 +730,102 @@ views:
     - type: heading
       heading: Products per day
       icon: mdi:chart-bar
-    - type: custom:apexcharts-card
+    - type: custom:plotly-graph
       grid_options:
         columns: full
-      all_series_config:
-        curve: stepline
-        stroke_width: 2
-        unit: products
-        extend_to: now
-        transform: 'return Number(x) > 0 ? Number(x) : null;'
-        show:
-          legend_value: false
-      apex_config:
-        chart:
-          height: 320
-        markers:
-          size: 5
+      title: Today
+      hours_to_show: current_day
+      defaults:
+        entity:
+          unit_of_measurement: products
+          mode: lines+markers
+          line:
+            shape: hv
+            width: 2
+          marker:
+            size: 8
+          # do not plot days without products (0)
+          filters:
+          - map_y: '+y > 0 ? +y : null'
+      layout:
+        height: 340
+        margin:
+          b: 70
         legend:
-          position: bottom
-        yaxis:
-          min: 0
-          forceNiceScale: true
-          decimalsInFloat: 0
-      header:
-        show: true
-        title: Today
-        show_states: false
-      graph_span: 1d
-      span:
-        start: day
-      series:
-      - entity: sensor.jura_we6_special_coffee_today
-        name: Special coffee
-      - entity: sensor.jura_we6_coffee_today
-        name: Coffee
-      - entity: sensor.jura_we6_espresso_today
-        name: Espresso
-      - entity: sensor.jura_we6_ristretto_today
-        name: Ristretto
-      - entity: sensor.jura_we6_2_x_coffee_today
-        name: 2 x Coffee
-      - entity: sensor.jura_we6_2_x_espresso_today
-        name: 2 x Espresso
-      - entity: sensor.jura_we6_2_x_ristretto_today
-        name: 2 x Ristretto
-      - entity: sensor.jura_we6_hot_water_today
-        name: Hot water
-    - type: custom:apexcharts-card
-      grid_options:
-        columns: full
-      all_series_config:
-        curve: stepline
-        stroke_width: 2
-        unit: products
-        extend_to: false
-        transform: 'return Number(x) > 0 ? Number(x) : null;'
-        show:
-          legend_value: false
-      apex_config:
-        chart:
-          height: 320
-        markers:
-          size: 5
-        legend:
-          position: bottom
-        yaxis:
-          min: 0
-          forceNiceScale: true
-          decimalsInFloat: 0
+          orientation: h
+          y: -0.15
+          yanchor: top
         xaxis:
-          tickAmount: 7
-      header:
-        show: true
-        title: Last 7 days
-        show_states: false
-      graph_span: 7d
-      span:
-        start: day
-        offset: -6d
-      series:
+          tickformat: '%H:%M'
+        yaxis:
+          rangemode: tozero
+          tickformat: d
+      entities:
       - entity: sensor.jura_we6_special_coffee_today
         name: Special coffee
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_coffee_today
         name: Coffee
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_espresso_today
         name: Espresso
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_ristretto_today
         name: Ristretto
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_2_x_coffee_today
         name: 2 x Coffee
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_2_x_espresso_today
         name: 2 x Espresso
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_2_x_ristretto_today
         name: 2 x Ristretto
-        statistics:
-          type: max
-          period: day
-          align: start
       - entity: sensor.jura_we6_hot_water_today
         name: Hot water
-        statistics:
-          type: max
+    - type: custom:plotly-graph
+      grid_options:
+        columns: full
+      title: Last 7 days
+      # today and the 6 days before, from midnight
+      hours_to_show: '$ex { const d = new Date(); d.setHours(0, 0, 0, 0); return (Date.now() - d.getTime()) / 3600000 + 6 * 24; }'
+      refresh_interval: 300
+      defaults:
+        entity:
+          unit_of_measurement: products
+          statistic: max
           period: day
-          align: start
+          mode: lines+markers
+          line:
+            shape: hv
+            width: 2
+          marker:
+            size: 8
+          # do not plot days without products (0)
+          filters:
+          - map_y: '+y > 0 ? +y : null'
+      layout:
+        height: 340
+        margin:
+          b: 70
+        legend:
+          orientation: h
+          y: -0.15
+          yanchor: top
+        xaxis:
+          tickformat: '%d.%m.'
+          dtick: 86400000
+        yaxis:
+          rangemode: tozero
+          tickformat: d
+      entities:
+      - entity: sensor.jura_we6_special_coffee_today
+        name: Special coffee
+      - entity: sensor.jura_we6_coffee_today
+        name: Coffee
+      - entity: sensor.jura_we6_espresso_today
+        name: Espresso
+      - entity: sensor.jura_we6_ristretto_today
+        name: Ristretto
+      - entity: sensor.jura_we6_2_x_coffee_today
+        name: 2 x Coffee
+      - entity: sensor.jura_we6_2_x_espresso_today
+        name: 2 x Espresso
+      - entity: sensor.jura_we6_2_x_ristretto_today
+        name: 2 x Ristretto
+      - entity: sensor.jura_we6_hot_water_today
+        name: Hot water
